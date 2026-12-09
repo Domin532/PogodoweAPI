@@ -1,4 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
+using PogodoweAPI.Services;
+using PogodoweAPI.ViewModels;
+using PogodoweAPI.Views;
 
 namespace PogodoweAPI;
 
@@ -18,6 +21,14 @@ public static class MauiProgram
 #if DEBUG
         builder.Logging.AddDebug();
 #endif
+
+        builder.Services.AddSingleton<PowietrzeSerwis>();
+
+        builder.Services.AddTransient<MainViewModel>();
+        builder.Services.AddTransient<CoToZnaczyViewModel>();
+
+        builder.Services.AddTransient<MainPage>();
+        builder.Services.AddTransient<CoToZnaczyPage>();
 
         return builder.Build();
     }
