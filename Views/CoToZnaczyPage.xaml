@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PogodoweAPI.ViewModels"
+             x:Class="PogodoweAPI.Views.CoToZnaczyPage"
+             x:DataType="vm:CoToZnaczyViewModel"
+             Title="Co to znaczy"
+             BackgroundColor="#F8FAFC">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16">
+
+            <Border BackgroundColor="#0F766E"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 18"
+                    Padding="18">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Co to znaczy dla Ciebie?"
+                           TextColor="White"
+                           FontSize="22"
+                           FontAttributes="Bold" />
+                    <Label Text="Porównanie pomiarów z normami WHO, GIOŚ i EEA"
+                           TextColor="#CCFBF1"
+                           FontSize="13" />
+                    <HorizontalStackLayout Spacing="6" Margin="0,6,0,0">
+                        <Label Text="Pomiar z:"
+                               TextColor="#99F6E4"
+                               FontSize="12" />
+                        <Label Text="{Binding CzasPomiaru}"
+                               TextColor="White"
+                               FontSize="12"
+                               FontAttributes="Bold" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border IsVisible="{Binding CzyJestBlad}"
+                    BackgroundColor="#FEE2E2"
+                    Stroke="#DC2626"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 14"
+                    Padding="14">
+                <Label Text="{Binding KomunikatBledu}"
+                       TextColor="#7F1D1D"
+                       FontSize="13" />
+            </Border>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Color="#0F766E"
+                               HorizontalOptions="Center" />
+
+            <Border BackgroundColor="{Binding OgolneTlo}"
+                    Stroke="{Binding OgolnyKolor}"
+                    StrokeThickness="1.5"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="16">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="PODSUMOWANIE DLA MIESZKAŃCA"
+                           TextColor="{Binding OgolnyKolor}"
+                           FontSize="11"
+                           FontAttributes="Bold" />
+                    <Label Text="{Binding OgolnyPoziom}"
+                           TextColor="{Binding OgolnyKolor}"
+                           FontSize="18"
+                           FontAttributes="Bold" />
+                    <Label Text="{Binding OgolnaRada}"
+                           TextColor="#0F172A"
+                           FontSize="14" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border BackgroundColor="White"
+                    Stroke="#E2E8F0"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="16">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0"
+                               Text="Pył zawieszony PM10"
+                               TextColor="#0F172A"
+                               FontSize="16"
+                               FontAttributes="Bold" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Pm10Wartosc}"
+                               TextColor="{Binding Pm10Kolor}"
+                               FontSize="16"
+                               FontAttributes="Bold" />
+                    </Grid>
+                    <Border BackgroundColor="{Binding Pm10Tlo}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="10,4"
+                            HorizontalOptions="Start">
+                        <Label Text="{Binding Pm10Poziom}"
+                               TextColor="{Binding Pm10Kolor}"
+                               FontSize="12"
+                               FontAttributes="Bold" />
+                    </Border>
+                    <Label Text="{Binding Pm10Rada}"
+                           TextColor="#1E293B"
+                           FontSize="14" />
+                    <Label Text="{Binding Pm10Norma}"
+                           TextColor="#64748B"
+                           FontSize="12" />
+                    <Label Text="Progi: ≤ 20 µg/m³ (bardzo dobry) • 20–50 µg/m³ (umiarkowany) • > 50 µg/m³ (przekroczenie normy dobowej)"
+                           TextColor="#64748B"
+                           FontSize="11" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border BackgroundColor="White"
+                    Stroke="#E2E8F0"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="16">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0"
+                               Text="Pył drobny PM2.5"
+                               TextColor="#0F172A"
+                               FontSize="16"
+                               FontAttributes="Bold" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Pm25Wartosc}"
+                               TextColor="{Binding Pm25Kolor}"
+                               FontSize="16"
+                               FontAttributes="Bold" />
+                    </Grid>
+                    <Border BackgroundColor="{Binding Pm25Tlo}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="10,4"
+                            HorizontalOptions="Start">
+                        <Label Text="{Binding Pm25Poziom}"
+                               TextColor="{Binding Pm25Kolor}"
+                               FontSize="12"
+                               FontAttributes="Bold" />
+                    </Border>
+                    <Label Text="{Binding Pm25Rada}"
+                           TextColor="#1E293B"
+                           FontSize="14" />
+                    <Label Text="{Binding Pm25Norma}"
+                           TextColor="#64748B"
+                           FontSize="12" />
+                    <Label Text="Progi: ≤ 15 µg/m³ (dobry wg WHO) • 15–25 µg/m³ (umiarkowany) • > 25 µg/m³ (wysoki / przekroczenie)"
+                           TextColor="#64748B"
+                           FontSize="11" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border BackgroundColor="White"
+                    Stroke="#E2E8F0"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="16">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0"
+                               Text="Indeks UV"
+                               TextColor="#0F172A"
+                               FontSize="16"
+                               FontAttributes="Bold" />
+                        <Label Grid.Column="1"
+                               Text="{Binding UvWartosc}"
+                               TextColor="{Binding UvKolor}"
+                               FontSize="16"
+                               FontAttributes="Bold" />
+                    </Grid>
+                    <Border BackgroundColor="{Binding UvTlo}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="10,4"
+                            HorizontalOptions="Start">
+                        <Label Text="{Binding UvPoziom}"
+                               TextColor="{Binding UvKolor}"
+                               FontSize="12"
+                               FontAttributes="Bold" />
+                    </Border>
+                    <Label Text="{Binding UvRada}"
+                           TextColor="#1E293B"
+                           FontSize="14" />
+                    <Label Text="{Binding UvNorma}"
+                           TextColor="#64748B"
+                           FontSize="12" />
+                    <Label Text="Progi: &lt; 3 (niski) • 3–5,9 (umiarkowany) • ≥ 6 (wysoki)"
+                           TextColor="#64748B"
+                           FontSize="11" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border BackgroundColor="White"
+                    Stroke="#E2E8F0"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="16">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0"
+                               Text="Europejski Indeks Jakości Powietrza (EAQI)"
+                               TextColor="#0F172A"
+                               FontSize="15"
+                               FontAttributes="Bold" />
+                        <Label Grid.Column="1"
+                               Text="{Binding EaqiWartosc}"
+                               TextColor="{Binding EaqiKolor}"
+                               FontSize="16"
+                               FontAttributes="Bold" />
+                    </Grid>
+                    <Border BackgroundColor="{Binding EaqiTlo}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="10,4"
+                            HorizontalOptions="Start">
+                        <Label Text="{Binding EaqiPoziom}"
+                               TextColor="{Binding EaqiKolor}"
+                               FontSize="12"
+                               FontAttributes="Bold" />
+                    </Border>
+                    <Label Text="{Binding EaqiRada}"
+                           TextColor="#1E293B"
+                           FontSize="14" />
+                    <Label Text="{Binding EaqiNorma}"
+                           TextColor="#64748B"
+                           FontSize="12" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border BackgroundColor="#EFF6FF"
+                    Stroke="#BFDBFE"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 14"
+                    Padding="14">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Źródła przyjętych norm i progów"
+                           TextColor="#1E3A8A"
+                           FontSize="13"
+                           FontAttributes="Bold" />
+                    <Label Text="• GIOŚ (Główny Inspektorat Ochrony Środowiska) oraz normy UE: norma dobowa PM10 = 50 µg/m³, próg dopuszczalny PM2.5 = 25 µg/m³."
+                           TextColor="#1E40AF"
+                           FontSize="12" />
+                    <Label Text="• WHO (Światowa Organizacja Zdrowia): wytyczne jakości powietrza 2021 (PM2.5 ≤ 15 µg/m³, PM10 ≤ 45 µg/m³) oraz Global Solar UV Index."
+                           TextColor="#1E40AF"
+                           FontSize="12" />
+                    <Label Text="• EEA (Europejska Agencja Środowiska): skala European Air Quality Index (EAQI)."
+                           TextColor="#1E40AF"
+                           FontSize="12" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Odśwież pomiary"
+                    Command="{Binding OdswiezCommand}"
+                    BackgroundColor="#0F766E"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    CornerRadius="12"
+                    HeightRequest="48" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
