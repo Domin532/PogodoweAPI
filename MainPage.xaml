@@ -10,7 +10,6 @@
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="16">
 
-            <!-- Nagłówek -->
             <Border BackgroundColor="#1B5E20"
                     StrokeThickness="0"
                     StrokeShape="RoundRectangle 18"
@@ -35,7 +34,6 @@
                 </VerticalStackLayout>
             </Border>
 
-            <!-- Komunikat o błędzie -->
             <Border IsVisible="{Binding CzyJestBlad}"
                     BackgroundColor="#FEE2E2"
                     Stroke="#DC2626"
@@ -53,7 +51,6 @@
                 </VerticalStackLayout>
             </Border>
 
-            <!-- Podsumowanie stanu -->
             <Border BackgroundColor="{Binding OgolneTlo}"
                     Stroke="{Binding OgolnyKolor}"
                     StrokeThickness="1"
@@ -74,13 +71,11 @@
                 </VerticalStackLayout>
             </Border>
 
-            <!-- Siatka bieżących pomiarów -->
             <Grid ColumnDefinitions="*,*"
                   RowDefinitions="Auto,Auto"
                   ColumnSpacing="12"
                   RowSpacing="12">
 
-                <!-- PM10 -->
                 <Border Grid.Row="0" Grid.Column="0"
                         BackgroundColor="White"
                         Stroke="#E2E8F0"
@@ -109,7 +104,6 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- PM2.5 -->
                 <Border Grid.Row="0" Grid.Column="1"
                         BackgroundColor="White"
                         Stroke="#E2E8F0"
@@ -138,7 +132,6 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Indeks UV -->
                 <Border Grid.Row="1" Grid.Column="0"
                         BackgroundColor="White"
                         Stroke="#E2E8F0"
@@ -167,7 +160,6 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- European AQI -->
                 <Border Grid.Row="1" Grid.Column="1"
                         BackgroundColor="White"
                         Stroke="#E2E8F0"
@@ -198,13 +190,11 @@
 
             </Grid>
 
-            <!-- Wskaźnik ładowania -->
             <ActivityIndicator IsRunning="{Binding IsBusy}"
                                IsVisible="{Binding IsBusy}"
                                Color="#1B5E20"
                                HorizontalOptions="Center" />
 
-            <!-- Przyciski akcji -->
             <Button Text="Odśwież"
                     Command="{Binding OdswiezCommand}"
                     BackgroundColor="#1B5E20"
