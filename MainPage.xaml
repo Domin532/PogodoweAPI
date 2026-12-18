@@ -2,216 +2,377 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:PogodoweAPI.ViewModels"
+             xmlns:models="clr-namespace:PogodoweAPI.Models"
              x:Class="PogodoweAPI.MainPage"
              x:DataType="vm:MainViewModel"
              Title="Środowisko i miasto"
              BackgroundColor="#F8FAFC">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="16">
+    <RefreshView IsRefreshing="{Binding IsRefreshing}"
+                 Command="{Binding PociagnijOdswiezCommand}"
+                 RefreshColor="#1B5E20">
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="16">
 
-            <Border BackgroundColor="#1B5E20"
-                    StrokeThickness="0"
-                    StrokeShape="RoundRectangle 18"
-                    Padding="18">
-                <VerticalStackLayout Spacing="4">
-                    <Label Text="Środowisko i miasto"
-                           TextColor="White"
-                           FontSize="22"
-                           FontAttributes="Bold" />
-                    <Label Text="Kraków (50.06°N, 19.94°E) • Open-Meteo"
-                           TextColor="#DCFCE7"
-                           FontSize="13" />
-                    <HorizontalStackLayout Spacing="6" Margin="0,6,0,0">
-                        <Label Text="Czas pomiaru:"
-                               TextColor="#BBF7D0"
-                               FontSize="12" />
-                        <Label Text="{Binding CzasPomiaru}"
+                <Border BackgroundColor="#1B5E20"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="18">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Środowisko i miasto"
                                TextColor="White"
-                               FontSize="12"
+                               FontSize="22"
                                FontAttributes="Bold" />
-                    </HorizontalStackLayout>
-                </VerticalStackLayout>
-            </Border>
+                        <Label Text="{Binding EtykietaLokalizacji, StringFormat='{0} • GIOŚ + Open-Meteo'}"
+                               TextColor="#DCFCE7"
+                               FontSize="13" />
+                        <HorizontalStackLayout Spacing="6" Margin="0,6,0,0">
+                            <Label Text="Czas pomiaru:"
+                                   TextColor="#BBF7D0"
+                                   FontSize="12" />
+                            <Label Text="{Binding CzasPomiaru}"
+                                   TextColor="White"
+                                   FontSize="12"
+                                   FontAttributes="Bold" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
 
-            <Border IsVisible="{Binding CzyJestBlad}"
-                    BackgroundColor="#FEE2E2"
-                    Stroke="#DC2626"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 14"
-                    Padding="14">
-                <VerticalStackLayout Spacing="4">
-                    <Label Text="Problem z pobraniem danych"
-                           TextColor="#991B1B"
-                           FontSize="14"
+                <Border BackgroundColor="White"
+                        Stroke="#E2E8F0"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="14">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="WYBIERZ MIASTO (WYSZUKAMY NAJBLIŻSZĄ STACJĘ GIOŚ)"
+                               TextColor="#475569"
+                               FontSize="11"
+                               FontAttributes="Bold" />
+                        <Picker Title="Wybierz miasto"
+                                ItemsSource="{Binding DostepneMiasta}"
+                                SelectedItem="{Binding WybraneMiasto}"
+                                TextColor="#0F172A"
+                                TitleColor="#64748B"
+                                FontSize="15" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border IsVisible="{Binding CzyPokazacStacjeGios}"
+                        BackgroundColor="White"
+                        Stroke="#CBD5E1"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="14">
+                    <VerticalStackLayout Spacing="6">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <Label Grid.Column="0"
+                                   Text="NAJBLIŻSZA STACJA POMIAROWA GIOŚ"
+                                   TextColor="#475569"
+                                   FontSize="11"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center" />
+                            <Border Grid.Column="1"
+                                    BackgroundColor="{Binding IndeksGiosTlo}"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="8,4">
+                                <Label Text="{Binding IndeksGiosKategoria}"
+                                       TextColor="{Binding IndeksGiosKolor}"
+                                       FontSize="11"
+                                       FontAttributes="Bold" />
+                            </Border>
+                        </Grid>
+                        <Label Text="{Binding NazwaStacjiGios}"
+                               TextColor="#0F172A"
+                               FontSize="16"
+                               FontAttributes="Bold" />
+                        <Label Text="{Binding SzczegolyStacjiGios}"
+                               TextColor="#475569"
+                               FontSize="12" />
+                        <Label Text="{Binding IndeksGiosSkladniki}"
+                               TextColor="#64748B"
+                               FontSize="12" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border IsVisible="{Binding CzyJestBlad}"
+                        BackgroundColor="#FEE2E2"
+                        Stroke="#DC2626"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 14"
+                        Padding="14">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Problem z pobraniem danych"
+                               TextColor="#991B1B"
+                               FontSize="14"
+                               FontAttributes="Bold" />
+                        <Label Text="{Binding KomunikatBledu}"
+                               TextColor="#7F1D1D"
+                               FontSize="13" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border IsVisible="{Binding CzyDaneOffline}"
+                        BackgroundColor="#FEF3C7"
+                        Stroke="#D97706"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 14"
+                        Padding="14">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Dane z pamięci podręcznej (offline)"
+                               TextColor="#92400E"
+                               FontSize="14"
+                               FontAttributes="Bold" />
+                        <Label Text="{Binding InformacjaOffline}"
+                               TextColor="#78350F"
+                               FontSize="13" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border IsVisible="{Binding CzyPokazacKomunikatLokalizacji}"
+                        BackgroundColor="#EFF6FF"
+                        Stroke="#93C5FD"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 14"
+                        Padding="12">
+                    <Label Text="{Binding KomunikatLokalizacji}"
+                           TextColor="#1E3A8A"
+                           FontSize="12" />
+                </Border>
+
+                <Border BackgroundColor="{Binding OgolneTlo}"
+                        Stroke="{Binding OgolnyKolor}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="16">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="AKTUALNA OCENA"
+                               TextColor="{Binding OgolnyKolor}"
+                               FontSize="11"
+                               FontAttributes="Bold" />
+                        <Label Text="{Binding OgolnyStatus}"
+                               TextColor="{Binding OgolnyKolor}"
+                               FontSize="18"
+                               FontAttributes="Bold" />
+                        <Label Text="{Binding OgolnaRada}"
+                               TextColor="#1E293B"
+                               FontSize="13" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Grid ColumnDefinitions="*,*"
+                      RowDefinitions="Auto,Auto"
+                      ColumnSpacing="12"
+                      RowSpacing="12">
+
+                    <Border Grid.Row="0" Grid.Column="0"
+                            BackgroundColor="White"
+                            Stroke="#E2E8F0"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="14">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Pył PM10"
+                                   TextColor="#64748B"
+                                   FontSize="12"
+                                   FontAttributes="Bold" />
+                            <Label Text="{Binding Pm10Tekst}"
+                                   TextColor="#0F172A"
+                                   FontSize="22"
+                                   FontAttributes="Bold" />
+                            <Border BackgroundColor="{Binding Pm10Tlo}"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="8,4"
+                                    HorizontalOptions="Start">
+                                <Label Text="{Binding Pm10Status}"
+                                       TextColor="{Binding Pm10Kolor}"
+                                       FontSize="11"
+                                       FontAttributes="Bold" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="0" Grid.Column="1"
+                            BackgroundColor="White"
+                            Stroke="#E2E8F0"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="14">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Pył PM2.5"
+                                   TextColor="#64748B"
+                                   FontSize="12"
+                                   FontAttributes="Bold" />
+                            <Label Text="{Binding Pm25Tekst}"
+                                   TextColor="#0F172A"
+                                   FontSize="22"
+                                   FontAttributes="Bold" />
+                            <Border BackgroundColor="{Binding Pm25Tlo}"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="8,4"
+                                    HorizontalOptions="Start">
+                                <Label Text="{Binding Pm25Status}"
+                                       TextColor="{Binding Pm25Kolor}"
+                                       FontSize="11"
+                                       FontAttributes="Bold" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="0"
+                            BackgroundColor="White"
+                            Stroke="#E2E8F0"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="14">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Indeks UV"
+                                   TextColor="#64748B"
+                                   FontSize="12"
+                                   FontAttributes="Bold" />
+                            <Label Text="{Binding UvTekst}"
+                                   TextColor="#0F172A"
+                                   FontSize="22"
+                                   FontAttributes="Bold" />
+                            <Border BackgroundColor="{Binding UvTlo}"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="8,4"
+                                    HorizontalOptions="Start">
+                                <Label Text="{Binding UvStatus}"
+                                       TextColor="{Binding UvKolor}"
+                                       FontSize="11"
+                                       FontAttributes="Bold" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="1"
+                            BackgroundColor="White"
+                            Stroke="#E2E8F0"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="14">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Indeks EAQI"
+                                   TextColor="#64748B"
+                                   FontSize="12"
+                                   FontAttributes="Bold" />
+                            <Label Text="{Binding EaqiTekst}"
+                                   TextColor="#0F172A"
+                                   FontSize="22"
+                                   FontAttributes="Bold" />
+                            <Border BackgroundColor="{Binding EaqiTlo}"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="8,4"
+                                    HorizontalOptions="Start">
+                                <Label Text="{Binding EaqiStatus}"
+                                       TextColor="{Binding EaqiKolor}"
+                                       FontSize="11"
+                                       FontAttributes="Bold" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </Border>
+
+                </Grid>
+
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Prognoza na najbliższe godziny"
+                           TextColor="#0F172A"
+                           FontSize="16"
                            FontAttributes="Bold" />
-                    <Label Text="{Binding KomunikatBledu}"
-                           TextColor="#7F1D1D"
-                           FontSize="13" />
+                    <Label Text="Przesuń w bok, aby zobaczyć wartości godzinowe (PM10, PM2.5, UV)"
+                           TextColor="#64748B"
+                           FontSize="12" />
+
+                    <CollectionView ItemsSource="{Binding PrognozaGodzinowa}"
+                                    HeightRequest="154"
+                                    SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.EmptyView>
+                            <Border BackgroundColor="White"
+                                    Stroke="#E2E8F0"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 14"
+                                    Padding="14"
+                                    VerticalOptions="Center">
+                                <Label Text="Brak prognozy godzinowej. Pociągnij w dół lub kliknij „Odśwież”."
+                                       TextColor="#64748B"
+                                       FontSize="13"
+                                       HorizontalTextAlignment="Center" />
+                            </Border>
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:WierszPrognozyGodzinowej">
+                                <Border BackgroundColor="White"
+                                        Stroke="#E2E8F0"
+                                        StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 14"
+                                        Padding="12"
+                                        WidthRequest="136">
+                                    <VerticalStackLayout Spacing="5">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Label Grid.Column="0"
+                                                   Text="{Binding Godzina}"
+                                                   TextColor="#0F172A"
+                                                   FontSize="15"
+                                                   FontAttributes="Bold" />
+                                            <Border Grid.Column="1"
+                                                    BackgroundColor="{Binding KolorTla}"
+                                                    StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 6"
+                                                    Padding="6,2">
+                                                <Label Text="{Binding StatusTekst}"
+                                                       TextColor="{Binding KolorAkcentu}"
+                                                       FontSize="10"
+                                                       FontAttributes="Bold" />
+                                            </Border>
+                                        </Grid>
+                                        <Label Text="{Binding Pm10Tekst}"
+                                               TextColor="#1E293B"
+                                               FontSize="12"
+                                               FontAttributes="Bold" />
+                                        <Label Text="{Binding Pm25Tekst}"
+                                               TextColor="#475569"
+                                               FontSize="12" />
+                                        <Label Text="{Binding UvTekst}"
+                                               TextColor="#475569"
+                                               FontSize="12" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
                 </VerticalStackLayout>
-            </Border>
 
-            <Border BackgroundColor="{Binding OgolneTlo}"
-                    Stroke="{Binding OgolnyKolor}"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 16"
-                    Padding="16">
-                <VerticalStackLayout Spacing="4">
-                    <Label Text="AKTUALNA OCENA"
-                           TextColor="{Binding OgolnyKolor}"
-                           FontSize="11"
-                           FontAttributes="Bold" />
-                    <Label Text="{Binding OgolnyStatus}"
-                           TextColor="{Binding OgolnyKolor}"
-                           FontSize="18"
-                           FontAttributes="Bold" />
-                    <Label Text="{Binding OgolnaRada}"
-                           TextColor="#1E293B"
-                           FontSize="13" />
-                </VerticalStackLayout>
-            </Border>
+                <ActivityIndicator IsRunning="{Binding CzyPokazacKoloLadowania}"
+                                   IsVisible="{Binding CzyPokazacKoloLadowania}"
+                                   Color="#1B5E20"
+                                   HorizontalOptions="Center" />
 
-            <Grid ColumnDefinitions="*,*"
-                  RowDefinitions="Auto,Auto"
-                  ColumnSpacing="12"
-                  RowSpacing="12">
+                <Button Text="Odśwież"
+                        Command="{Binding OdswiezCommand}"
+                        BackgroundColor="#1B5E20"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        CornerRadius="12"
+                        HeightRequest="48" />
 
-                <Border Grid.Row="0" Grid.Column="0"
-                        BackgroundColor="White"
-                        Stroke="#E2E8F0"
-                        StrokeThickness="1"
-                        StrokeShape="RoundRectangle 16"
-                        Padding="14">
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Pył PM10"
-                               TextColor="#64748B"
-                               FontSize="12"
-                               FontAttributes="Bold" />
-                        <Label Text="{Binding Pm10Tekst}"
-                               TextColor="#0F172A"
-                               FontSize="22"
-                               FontAttributes="Bold" />
-                        <Border BackgroundColor="{Binding Pm10Tlo}"
-                                StrokeThickness="0"
-                                StrokeShape="RoundRectangle 8"
-                                Padding="8,4"
-                                HorizontalOptions="Start">
-                            <Label Text="{Binding Pm10Status}"
-                                   TextColor="{Binding Pm10Kolor}"
-                                   FontSize="11"
-                                   FontAttributes="Bold" />
-                        </Border>
-                    </VerticalStackLayout>
-                </Border>
+                <Button Text="Co to znaczy? Zobacz normy i rady"
+                        Command="{Binding PrzejdzDoCoToZnaczyCommand}"
+                        BackgroundColor="#E2E8F0"
+                        TextColor="#0F172A"
+                        FontAttributes="Bold"
+                        CornerRadius="12"
+                        HeightRequest="46" />
 
-                <Border Grid.Row="0" Grid.Column="1"
-                        BackgroundColor="White"
-                        Stroke="#E2E8F0"
-                        StrokeThickness="1"
-                        StrokeShape="RoundRectangle 16"
-                        Padding="14">
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Pył PM2.5"
-                               TextColor="#64748B"
-                               FontSize="12"
-                               FontAttributes="Bold" />
-                        <Label Text="{Binding Pm25Tekst}"
-                               TextColor="#0F172A"
-                               FontSize="22"
-                               FontAttributes="Bold" />
-                        <Border BackgroundColor="{Binding Pm25Tlo}"
-                                StrokeThickness="0"
-                                StrokeShape="RoundRectangle 8"
-                                Padding="8,4"
-                                HorizontalOptions="Start">
-                            <Label Text="{Binding Pm25Status}"
-                                   TextColor="{Binding Pm25Kolor}"
-                                   FontSize="11"
-                                   FontAttributes="Bold" />
-                        </Border>
-                    </VerticalStackLayout>
-                </Border>
-
-                <Border Grid.Row="1" Grid.Column="0"
-                        BackgroundColor="White"
-                        Stroke="#E2E8F0"
-                        StrokeThickness="1"
-                        StrokeShape="RoundRectangle 16"
-                        Padding="14">
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Indeks UV"
-                               TextColor="#64748B"
-                               FontSize="12"
-                               FontAttributes="Bold" />
-                        <Label Text="{Binding UvTekst}"
-                               TextColor="#0F172A"
-                               FontSize="22"
-                               FontAttributes="Bold" />
-                        <Border BackgroundColor="{Binding UvTlo}"
-                                StrokeThickness="0"
-                                StrokeShape="RoundRectangle 8"
-                                Padding="8,4"
-                                HorizontalOptions="Start">
-                            <Label Text="{Binding UvStatus}"
-                                   TextColor="{Binding UvKolor}"
-                                   FontSize="11"
-                                   FontAttributes="Bold" />
-                        </Border>
-                    </VerticalStackLayout>
-                </Border>
-
-                <Border Grid.Row="1" Grid.Column="1"
-                        BackgroundColor="White"
-                        Stroke="#E2E8F0"
-                        StrokeThickness="1"
-                        StrokeShape="RoundRectangle 16"
-                        Padding="14">
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Indeks EAQI"
-                               TextColor="#64748B"
-                               FontSize="12"
-                               FontAttributes="Bold" />
-                        <Label Text="{Binding EaqiTekst}"
-                               TextColor="#0F172A"
-                               FontSize="22"
-                               FontAttributes="Bold" />
-                        <Border BackgroundColor="{Binding EaqiTlo}"
-                                StrokeThickness="0"
-                                StrokeShape="RoundRectangle 8"
-                                Padding="8,4"
-                                HorizontalOptions="Start">
-                            <Label Text="{Binding EaqiStatus}"
-                                   TextColor="{Binding EaqiKolor}"
-                                   FontSize="11"
-                                   FontAttributes="Bold" />
-                        </Border>
-                    </VerticalStackLayout>
-                </Border>
-
-            </Grid>
-
-            <ActivityIndicator IsRunning="{Binding IsBusy}"
-                               IsVisible="{Binding IsBusy}"
-                               Color="#1B5E20"
-                               HorizontalOptions="Center" />
-
-            <Button Text="Odśwież"
-                    Command="{Binding OdswiezCommand}"
-                    BackgroundColor="#1B5E20"
-                    TextColor="White"
-                    FontAttributes="Bold"
-                    CornerRadius="12"
-                    HeightRequest="48" />
-
-            <Button Text="Co to znaczy? Zobacz normy i rady"
-                    Command="{Binding PrzejdzDoCoToZnaczyCommand}"
-                    BackgroundColor="#E2E8F0"
-                    TextColor="#0F172A"
-                    FontAttributes="Bold"
-                    CornerRadius="12"
-                    HeightRequest="46" />
-
-        </VerticalStackLayout>
-    </ScrollView>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
 
 </ContentPage>

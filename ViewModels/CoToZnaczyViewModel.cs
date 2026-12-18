@@ -11,16 +11,36 @@ namespace PogodoweAPI.ViewModels;
 public partial class CoToZnaczyViewModel : ObservableObject
 {
     private readonly PowietrzeSerwis _serwis;
+    private readonly LokalizacjaSerwis _lokalizacjaSerwis;
+    private readonly GiosSerwis _giosSerwis;
 
-    public CoToZnaczyViewModel(PowietrzeSerwis serwis)
+    public CoToZnaczyViewModel(PowietrzeSerwis serwis, LokalizacjaSerwis lokalizacjaSerwis, GiosSerwis giosSerwis)
     {
         _serwis = serwis;
+        _lokalizacjaSerwis = lokalizacjaSerwis;
+        _giosSerwis = giosSerwis;
         ZastosujOceny(null);
     }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(OdswiezCommand))]
+    [NotifyPropertyChangedFor(nameof(CzyPokazacKoloLadowania))]
     private bool _isBusy;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CzyPokazacKoloLadowania))]
+    private bool _isRefreshing;
+
+    public bool CzyPokazacKoloLadowania => IsBusy && !IsRefreshing;
+
+    [ObservableProperty]
+    private string _etykietaLokalizacji = "Kraków (50.06°N, 19.94°E)";
+
+    [ObservableProperty]
+    private bool _czyDaneOffline;
+
+    [ObservableProperty]
+    private string _informacjaOffline = string.Empty;
 
     [ObservableProperty]
     private string _czasPomiaru = "Brak pomiaru";
@@ -121,60 +141,134 @@ public partial class CoToZnaczyViewModel : ObservableObject
     {
         if (_serwis.OstatnieDane?.Teraz is not null)
         {
-            KomunikatBledu = string.Empty;
-            CzyJestBlad = false;
+            if (!string.IsNullOrWhiteSpace(_serwis.OstatniZapis?.EtykietaLokalizacji))
+            {
+                EtykietaLokalizacji = _serwis.OstatniZapis.EtykietaLokalizacji;
+            }
+
+            if (_serwis.CzyOstatnieDaneZCache && _serwis.OstatniZapis is not null)
+            {
+                UstawBanerOffline(_serwis.OstatniZapis.ZapisanoUtc);
+            }
+            else
+            {
+                CzyDaneOffline = false;
+                InformacjaOffline = string.Empty;
+                KomunikatBledu = string.Empty;
+                CzyJestBlad = false;
+            }
+
             ZastosujOceny(_serwis.OstatnieDane.Teraz);
             return;
         }
 
-        await OdswiezAsync();
+        await PobierzDaneCoreAsync();
     }
 
     [RelayCommand(CanExecute = nameof(MoznaPobrac))]
-    private async Task OdswiezAsync()
+    private Task OdswiezAsync() => PobierzDaneCoreAsync();
+
+    [RelayCommand]
+    private async Task PociagnijOdswiezAsync()
+    {
+        if (IsBusy)
+        {
+            IsRefreshing = false;
+            return;
+        }
+
+        try
+        {
+            await PobierzDaneCoreAsync();
+        }
+        finally
+        {
+            IsRefreshing = false;
+        }
+    }
+
+    private async Task PobierzDaneCoreAsync()
     {
         KomunikatBledu = string.Empty;
         CzyJestBlad = false;
 
         if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
         {
-            KomunikatBledu = "Brak internetu. Nie można odświeżyć oceny jakości powietrza.";
-            CzyJestBlad = true;
+            PokazBladIOpcjonalnyCache("Brak internetu. Nie można odświeżyć oceny jakości powietrza.");
             return;
         }
 
         IsBusy = true;
         try
         {
-            var dane = await _serwis.PobierzAsync();
+            var lokalizacja = await _lokalizacjaSerwis.PobierzDlaWyboruAsync(_giosSerwis.WybraneMiasto);
+            _serwis.OstatniKomunikatLokalizacji = lokalizacja.KomunikatLokalizacji;
+
+            var stacja = await _giosSerwis.ZnajdzNajblizszaStacjeIPobierzIndeksAsync(
+                lokalizacja.Szerokosc,
+                lokalizacja.Dlugosc);
+
+            var szerokoscDocelowa = stacja?.Szerokosc ?? lokalizacja.Szerokosc;
+            var dlugoscDocelowa = stacja?.Dlugosc ?? lokalizacja.Dlugosc;
+            var etykietaDocelowa = stacja is not null
+                ? $"Stacja GIOŚ: {stacja.Nazwa}"
+                : lokalizacja.Etykieta;
+
+            EtykietaLokalizacji = etykietaDocelowa;
+
+            var dane = await _serwis.PobierzAsync(
+                szerokoscDocelowa,
+                dlugoscDocelowa,
+                etykietaDocelowa);
+
             if (dane?.Teraz is null)
             {
-                KomunikatBledu = "Serwer Open-Meteo zwrócił pustą odpowiedź.";
-                CzyJestBlad = true;
+                PokazBladIOpcjonalnyCache("Serwer Open-Meteo zwrócił pustą odpowiedź.");
                 return;
             }
 
+            CzyDaneOffline = false;
+            InformacjaOffline = string.Empty;
             ZastosujOceny(dane.Teraz);
         }
         catch (HttpRequestException)
         {
-            KomunikatBledu = "Błąd połączenia lub serwera Open-Meteo. Spróbuj ponownie za chwilę.";
-            CzyJestBlad = true;
+            PokazBladIOpcjonalnyCache("Błąd połączenia lub serwera Open-Meteo. Spróbuj ponownie za chwilę.");
         }
         catch (TaskCanceledException)
         {
-            KomunikatBledu = "Przekroczono czas oczekiwania na odpowiedź serwera (Timeout 10 s).";
-            CzyJestBlad = true;
+            PokazBladIOpcjonalnyCache("Przekroczono czas oczekiwania na odpowiedź serwera (Timeout 10 s).");
         }
         catch (JsonException)
         {
-            KomunikatBledu = "Nie udało się odczytać danych z API (błąd formatu JSON).";
-            CzyJestBlad = true;
+            PokazBladIOpcjonalnyCache("Nie udało się odczytać danych z API (błąd formatu JSON).");
         }
         finally
         {
             IsBusy = false;
         }
+    }
+
+    private void PokazBladIOpcjonalnyCache(string komunikatBledu)
+    {
+        KomunikatBledu = komunikatBledu;
+        CzyJestBlad = true;
+
+        var cache = _serwis.UzyjCacheOffline();
+        if (cache?.Odpowiedz.Teraz is not null)
+        {
+            EtykietaLokalizacji = cache.EtykietaLokalizacji;
+            UstawBanerOffline(cache.ZapisanoUtc);
+            ZastosujOceny(cache.Odpowiedz.Teraz);
+        }
+    }
+
+    private void UstawBanerOffline(DateTime zapisanoUtc)
+    {
+        var pl = CultureInfo.GetCultureInfo("pl-PL");
+        var czasLokalny = zapisanoUtc.ToLocalTime().ToString("dd.MM.yyyy, HH:mm", pl);
+        CzyDaneOffline = true;
+        InformacjaOffline = $"Tryb offline — wyświetlane dane są nieaktualne (ostatni zapis: {czasLokalny}).";
     }
 
     private void ZastosujOceny(PowietrzeTeraz? teraz)
