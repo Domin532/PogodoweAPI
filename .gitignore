@@ -3,3 +3,11 @@ obj/
 /packages/
 riderModule.iml
 /_ReSharper.Caches/
+.DS_Store
+.idea/
+.local/
+.vs/
+Library/
+PROJECT_CONTEXT.md
+SCENARIUSZ_PREZENTACJI.txt
+~$*.docx
