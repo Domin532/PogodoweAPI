@@ -4,6 +4,8 @@
 <dict>
 	<key>CFBundleDisplayName</key>
 	<string>Środowisko i miasto</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Aplikacja wykorzystuje lokalizację, aby pobrać aktualną jakość powietrza dla Twojej okolicy.</string>
 	<key>UIDeviceFamily</key>
 	<array>
 		<integer>2</integer>

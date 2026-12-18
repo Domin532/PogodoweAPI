@@ -41,6 +41,7 @@
 
   <Capabilities>
     <Capability Name="internetClient" />
+    <DeviceCapability Name="location" />
     <rescap:Capability Name="runFullTrust" />
   </Capabilities>
 
