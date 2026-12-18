@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PogodoweAPI.ViewModels"
+             xmlns:models="clr-namespace:PogodoweAPI.Models"
+             x:Class="PogodoweAPI.Views.PogodaPage"
+             x:DataType="vm:PogodaViewModel"
+             Title="Pogoda"
+             BackgroundColor="#F8FAFC">
+
+    <RefreshView IsRefreshing="{Binding IsRefreshing}"
+                 Command="{Binding PociagnijOdswiezCommand}"
+                 RefreshColor="#1D4ED8">
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="16">
+
+                <Border BackgroundColor="#1D4ED8"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="18">
+                    <VerticalStackLayout Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <Label Grid.Column="0"
+                                   Text="Pogoda i przewietrzanie"
+                                   TextColor="White"
+                                   FontSize="22"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center" />
+                            <Button Grid.Column="1"
+                                    Text="{Binding TekstPrzyciskuJednostek}"
+                                    Command="{Binding PrzelaczJednostkiCommand}"
+                                    BackgroundColor="#1E40AF"
+                                    TextColor="White"
+                                    FontSize="12"
+                                    FontAttributes="Bold"
+                                    CornerRadius="10"
+                                    Padding="12,6"
+                                    HeightRequest="34" />
+                        </Grid>
+                        <Label Text="{Binding EtykietaLokalizacji, StringFormat='{0} • Open-Meteo Forecast'}"
+                               TextColor="#DBEAFE"
+                               FontSize="13" />
+                        <HorizontalStackLayout Spacing="6" Margin="0,6,0,0">
+                            <Label Text="Pomiar z:"
+                                   TextColor="#BFDBFE"
+                                   FontSize="12" />
+                            <Label Text="{Binding CzasPomiaru}"
+                                   TextColor="White"
+                                   FontSize="12"
+                                   FontAttributes="Bold" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border IsVisible="{Binding CzyJestBlad}"
+                        BackgroundColor="#FEE2E2"
+                        Stroke="#DC2626"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 14"
+                        Padding="14">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Problem z pobraniem pogody"
+                               TextColor="#991B1B"
+                               FontSize="14"
+                               FontAttributes="Bold" />
+                        <Label Text="{Binding KomunikatBledu}"
+                               TextColor="#7F1D1D"
+                               FontSize="13" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border IsVisible="{Binding CzyDaneOffline}"
+                        BackgroundColor="#FEF3C7"
+                        Stroke="#D97706"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 14"
+                        Padding="14">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Dane pogodowe z pamięci podręcznej (offline)"
+                               TextColor="#92400E"
+                               FontSize="14"
+                               FontAttributes="Bold" />
+                        <Label Text="{Binding InformacjaOffline}"
+                               TextColor="#78350F"
+                               FontSize="13" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border IsVisible="{Binding CzyPokazacKomunikatLokalizacji}"
+                        BackgroundColor="#EFF6FF"
+                        Stroke="#93C5FD"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 14"
+                        Padding="12">
+                    <Label Text="{Binding KomunikatLokalizacji}"
+                           TextColor="#1E3A8A"
+                           FontSize="12" />
+                </Border>
+
+                <Grid ColumnDefinitions="*,*"
+                      RowDefinitions="Auto,Auto"
+                      ColumnSpacing="12"
+                      RowSpacing="12">
+
+                    <Border Grid.Row="0" Grid.Column="0"
+                            BackgroundColor="White"
+                            Stroke="#E2E8F0"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="14">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Temperatura"
+                                   TextColor="#64748B"
+                                   FontSize="12"
+                                   FontAttributes="Bold" />
+                            <Label Text="{Binding TemperaturaTekst}"
+                                   TextColor="#0F172A"
+                                   FontSize="22"
+                                   FontAttributes="Bold" />
+                            <Label Text="{Binding OdczuwalnaTekst, StringFormat='Odczuwalna: {0}'}"
+                                   TextColor="#475569"
+                                   FontSize="12" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="0" Grid.Column="1"
+                            BackgroundColor="White"
+                            Stroke="#E2E8F0"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="14">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Prędkość wiatru"
+                                   TextColor="#64748B"
+                                   FontSize="12"
+                                   FontAttributes="Bold" />
+                            <Label Text="{Binding WiatrTekst}"
+                                   TextColor="#0F172A"
+                                   FontSize="22"
+                                   FontAttributes="Bold" />
+                            <Border BackgroundColor="{Binding WiatrTlo}"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="8,4"
+                                    HorizontalOptions="Start">
+                                <Label Text="{Binding WiatrPoziom}"
+                                       TextColor="{Binding WiatrKolor}"
+                                       FontSize="11"
+                                       FontAttributes="Bold" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="0"
+                            BackgroundColor="White"
+                            Stroke="#E2E8F0"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="14">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Wilgotność"
+                                   TextColor="#64748B"
+                                   FontSize="12"
+                                   FontAttributes="Bold" />
+                            <Label Text="{Binding WilgotnoscTekst}"
+                                   TextColor="#0F172A"
+                                   FontSize="22"
+                                   FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="1"
+                            BackgroundColor="White"
+                            Stroke="#E2E8F0"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="14">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Opady"
+                                   TextColor="#64748B"
+                                   FontSize="12"
+                                   FontAttributes="Bold" />
+                            <Label Text="{Binding OpadyTekst}"
+                                   TextColor="#0F172A"
+                                   FontSize="22"
+                                   FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                </Grid>
+
+                <Border BackgroundColor="{Binding TempTlo}"
+                        Stroke="{Binding TempKolor}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="14">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="KOMFORT TERMICZNY"
+                               TextColor="{Binding TempKolor}"
+                               FontSize="11"
+                               FontAttributes="Bold" />
+                        <Label Text="{Binding TempPoziom}"
+                               TextColor="{Binding TempKolor}"
+                               FontSize="16"
+                               FontAttributes="Bold" />
+                        <Label Text="{Binding TempRada}"
+                               TextColor="#1E293B"
+                               FontSize="13" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border BackgroundColor="{Binding WiatrTlo}"
+                        Stroke="{Binding WiatrKolor}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="14">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="PRZEWIETRZANIE MIASTA (WPŁYW NA SMOG)"
+                               TextColor="{Binding WiatrKolor}"
+                               FontSize="11"
+                               FontAttributes="Bold" />
+                        <Label Text="{Binding WiatrPoziom}"
+                               TextColor="{Binding WiatrKolor}"
+                               FontSize="16"
+                               FontAttributes="Bold" />
+                        <Label Text="{Binding WiatrRada}"
+                               TextColor="#1E293B"
+                               FontSize="13" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border BackgroundColor="{Binding OpadyTlo}"
+                        Stroke="{Binding OpadyKolor}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="14">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="OPADY I WILGOTNOŚĆ"
+                               TextColor="{Binding OpadyKolor}"
+                               FontSize="11"
+                               FontAttributes="Bold" />
+                        <Label Text="{Binding OpadyPoziom}"
+                               TextColor="{Binding OpadyKolor}"
+                               FontSize="16"
+                               FontAttributes="Bold" />
+                        <Label Text="{Binding OpadyRada}"
+                               TextColor="#1E293B"
+                               FontSize="13" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Prognoza godzinowa temperatury i wiatru"
+                           TextColor="#0F172A"
+                           FontSize="16"
+                           FontAttributes="Bold" />
+                    <Label Text="Open-Meteo Forecast (hourly) — przesuń w bok"
+                           TextColor="#64748B"
+                           FontSize="12" />
+
+                    <CollectionView ItemsSource="{Binding PrognozaGodzinowa}"
+                                    HeightRequest="154"
+                                    SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.EmptyView>
+                            <Border BackgroundColor="White"
+                                    Stroke="#E2E8F0"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 14"
+                                    Padding="14"
+                                    VerticalOptions="Center">
+                                <Label Text="Brak prognozy godzinowej. Pociągnij w dół lub kliknij „Odśwież pogodę”."
+                                       TextColor="#64748B"
+                                       FontSize="13"
+                                       HorizontalTextAlignment="Center" />
+                            </Border>
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:WierszPogodyGodzinowej">
+                                <Border BackgroundColor="White"
+                                        Stroke="#E2E8F0"
+                                        StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 14"
+                                        Padding="12"
+                                        WidthRequest="142">
+                                    <VerticalStackLayout Spacing="5">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Label Grid.Column="0"
+                                                   Text="{Binding Godzina}"
+                                                   TextColor="#0F172A"
+                                                   FontSize="15"
+                                                   FontAttributes="Bold" />
+                                            <Border Grid.Column="1"
+                                                    BackgroundColor="{Binding KolorTla}"
+                                                    StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 6"
+                                                    Padding="6,2">
+                                                <Label Text="{Binding StatusTekst}"
+                                                       TextColor="{Binding KolorAkcentu}"
+                                                       FontSize="10"
+                                                       FontAttributes="Bold" />
+                                            </Border>
+                                        </Grid>
+                                        <Label Text="{Binding TemperaturaTekst}"
+                                               TextColor="#0F172A"
+                                               FontSize="15"
+                                               FontAttributes="Bold" />
+                                        <Label Text="{Binding WiatrTekst}"
+                                               TextColor="#475569"
+                                               FontSize="12" />
+                                        <Label Text="{Binding OpadyTekst}"
+                                               TextColor="#475569"
+                                               FontSize="12" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+
+                <ActivityIndicator IsRunning="{Binding CzyPokazacKoloLadowania}"
+                                   IsVisible="{Binding CzyPokazacKoloLadowania}"
+                                   Color="#1D4ED8"
+                                   HorizontalOptions="Center" />
+
+                <Button Text="Odśwież pogodę"
+                        Command="{Binding OdswiezCommand}"
+                        BackgroundColor="#1D4ED8"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        CornerRadius="12"
+                        HeightRequest="48" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+
+</ContentPage>

@@ -21,6 +21,11 @@
             Title="Co to znaczy"
             ContentTemplate="{DataTemplate views:CoToZnaczyPage}"
             Route="CoToZnaczyPage" />
+
+        <ShellContent
+            Title="Pogoda"
+            ContentTemplate="{DataTemplate views:PogodaPage}"
+            Route="PogodaPage" />
     </TabBar>
 
 </Shell>
