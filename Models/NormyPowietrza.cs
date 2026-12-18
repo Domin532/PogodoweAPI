@@ -180,7 +180,7 @@ public static class NormyPowietrza
         {
             return new OcenaParametru(
                 "Dobry (≤ 40)",
-                "Ogólna jakość powietrza w Krakowie według indeksu europejskiego jest dobra.",
+                "Ogólna jakość powietrza w Twojej okolicy według indeksu europejskiego jest dobra.",
                 zrodlo,
                 ZielonyAkcent,
                 ZielonyTlo);
@@ -212,7 +212,7 @@ public static class NormyPowietrza
         {
             return new OcenaParametru(
                 "Oczekiwanie na dane",
-                "Pobierz aktualne dane z Open-Meteo, aby uzyskać rekomendacje dla Krakowa.",
+                "Pobierz aktualne dane z Open-Meteo, aby uzyskać rekomendacje dla Twojej lokalizacji.",
                 zrodlo,
                 NeutralnyAkcent,
                 NeutralnyTlo);
@@ -261,9 +261,55 @@ public static class NormyPowietrza
 
         return new OcenaParametru(
             "Warunki bardzo dobre",
-            "Powietrze w Krakowie jest czyste, a indeks UV niski. Idealny moment na spacer lub rower!",
+            "Powietrze w Twojej okolicy jest czyste, a indeks UV niski. Idealny moment na spacer lub rower!",
             zrodlo,
             ZielonyAkcent,
             ZielonyTlo);
+    }
+
+    public static OcenaParametru OcenIndeksGios(int? wartoscIndeksu, string? nazwaKategorii)
+    {
+        const string zrodlo = "Polski Indeks Jakości Powietrza GIOŚ (0 Bardzo dobry – 5 Bardzo zły)";
+
+        if (!wartoscIndeksu.HasValue || wartoscIndeksu.Value < 0)
+        {
+            return new OcenaParametru(
+                string.IsNullOrWhiteSpace(nazwaKategorii) ? "Brak indeksu" : nazwaKategorii,
+                "Stacja GIOŚ chwilowo nie publikuje ogólnego indeksu — pokazujemy pomiary ze współrzędnych tej stacji.",
+                zrodlo,
+                NeutralnyAkcent,
+                NeutralnyTlo);
+        }
+
+        var etykieta = string.IsNullOrWhiteSpace(nazwaKategorii)
+            ? $"Poziom {wartoscIndeksu.Value}"
+            : nazwaKategorii;
+
+        if (wartoscIndeksu.Value <= 1)
+        {
+            return new OcenaParametru(
+                etykieta,
+                "Według stacji GIOŚ jakość powietrza jest dobra lub bardzo dobra.",
+                zrodlo,
+                ZielonyAkcent,
+                ZielonyTlo);
+        }
+
+        if (wartoscIndeksu.Value <= 3)
+        {
+            return new OcenaParametru(
+                etykieta,
+                "Według stacji GIOŚ jakość powietrza jest umiarkowana lub dostateczna — osoby wrażliwe powinny ograniczyć długi wysiłek.",
+                zrodlo,
+                ZoltyAkcent,
+                ZoltyTlo);
+        }
+
+        return new OcenaParametru(
+            etykieta,
+            "Według stacji GIOŚ jakość powietrza jest zła lub bardzo zła — unikaj aktywności na zewnątrz.",
+            zrodlo,
+            CzerwonyAkcent,
+            CzerwonyTlo);
     }
 }
